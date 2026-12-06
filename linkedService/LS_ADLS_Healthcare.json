@@ -1,0 +1,10 @@
+{
+	"name": "LS_ADLS_Healthcare",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://storageacctfrusecase.dfs.core.windows.net/"
+		}
+	}
+}
