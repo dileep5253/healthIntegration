@@ -1,0 +1,16 @@
+{
+	"name": "datafrty",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastasia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "9a9fa85b-d3d1-41b8-ba7d-4412348ce6a0",
+		"tenantId": "6c0bf411-9d86-42bc-90f6-388c665c8be0"
+	}
+}
