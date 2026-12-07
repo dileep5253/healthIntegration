@@ -1,0 +1,43 @@
+{
+	"name": "DS_AzureSQL_Metadata",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_Azure_SQL",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "FileName",
+				"type": "varchar"
+			},
+			{
+				"name": "GitHubSHA",
+				"type": "varchar"
+			},
+			{
+				"name": "LastModified",
+				"type": "datetime2",
+				"scale": 7
+			},
+			{
+				"name": "IngestionStatus",
+				"type": "varchar"
+			},
+			{
+				"name": "LastIngestedDate",
+				"type": "datetime2",
+				"scale": 7
+			},
+			{
+				"name": "ErrorMessage",
+				"type": "varchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "control",
+			"table": "FileIngestionMetadata"
+		}
+	}
+}
