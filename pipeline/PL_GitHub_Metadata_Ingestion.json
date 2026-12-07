@@ -60,6 +60,35 @@
 					},
 					"firstRowOnly": false
 				}
+			},
+			{
+				"name": "FLT_NewOrModified_Files",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "LKP_Get_GitHub_Files",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "LKP_Get_Ingestion_Metadata",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LKP_Get_GitHub_Files').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@not(contains(string(activity('LKP_Get_Ingestion_Metadata').output.value), item().name))",
+						"type": "Expression"
+					}
+				}
 			}
 		],
 		"annotations": []
