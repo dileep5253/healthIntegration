@@ -7,6 +7,10 @@
 			"metadata": "Data Factory name",
 			"defaultValue": "dbfactoryry"
 		},
+		"LS_Azure_SQL_password": {
+			"type": "secureString",
+			"metadata": "Secure string for 'password' of 'LS_Azure_SQL'"
+		},
 		"LS_ADLS_Gen2_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://storageacctfrusecase.dfs.core.windows.net/"
@@ -30,6 +34,18 @@
 		"LS_GitHub_Raw_HTTP_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://raw.githubusercontent.com/"
+		},
+		"LS_Azure_SQL_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "kasi1233.database.windows.net"
+		},
+		"LS_Azure_SQL_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "importdata"
+		},
+		"LS_Azure_SQL_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "kasi1233"
 		},
 		"containerUri": {
 			"type": "string",
@@ -58,6 +74,9 @@
 					"factoryName": {
 						"value": "[parameters('factoryName')]"
 					},
+					"LS_Azure_SQL_password": {
+						"value": "[parameters('LS_Azure_SQL_password')]"
+					},
 					"LS_ADLS_Gen2_properties_typeProperties_url": {
 						"value": "[parameters('LS_ADLS_Gen2_properties_typeProperties_url')]"
 					},
@@ -75,6 +94,15 @@
 					},
 					"LS_GitHub_Raw_HTTP_properties_typeProperties_url": {
 						"value": "[parameters('LS_GitHub_Raw_HTTP_properties_typeProperties_url')]"
+					},
+					"LS_Azure_SQL_properties_typeProperties_server": {
+						"value": "[parameters('LS_Azure_SQL_properties_typeProperties_server')]"
+					},
+					"LS_Azure_SQL_properties_typeProperties_database": {
+						"value": "[parameters('LS_Azure_SQL_properties_typeProperties_database')]"
+					},
+					"LS_Azure_SQL_properties_typeProperties_userName": {
+						"value": "[parameters('LS_Azure_SQL_properties_typeProperties_userName')]"
 					}
 				}
 			},
