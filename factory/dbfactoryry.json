@@ -1,0 +1,16 @@
+{
+	"name": "dbfactoryry",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastasia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "3f2bcf45-e72e-4ed3-b4c0-94fe42a78a63",
+		"tenantId": "6c0bf411-9d86-42bc-90f6-388c665c8be0"
+	}
+}

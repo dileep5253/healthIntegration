@@ -1,0 +1,26 @@
+{
+	"name": "DS_GitHub_Binary_Source",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_GitHub_Raw_HTTP",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"pRelativeURL": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "HttpServerLocation",
+				"relativeUrl": {
+					"value": "@dataset().pRelativeURL",
+					"type": "Expression"
+				}
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

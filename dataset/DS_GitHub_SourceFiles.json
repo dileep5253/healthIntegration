@@ -1,0 +1,19 @@
+{
+	"name": "DS_GitHub_SourceFiles",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_GitHub_HTTP",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "HttpServerLocation",
+				"relativeUrl": "repos/dileep5253/healthIntegration/contents/source?ref=main"
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

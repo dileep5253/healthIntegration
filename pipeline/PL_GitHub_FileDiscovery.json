@@ -1,0 +1,141 @@
+{
+	"name": "PL_GitHub_FileDiscovery",
+	"properties": {
+		"activities": [
+			{
+				"name": "LKP_Get_GitHub_Files",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "HttpReadSettings",
+							"requestMethod": "GET"
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "DS_GitHub_SourceFiles",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "FLT_CSV_Files",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "LKP_Get_GitHub_Files",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('LKP_Get_GitHub_Files').output.value",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@and(\n    equals(item().type,'file'),\n    endsWith(item().name,'.csv')\n)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "FE_Process_GitHub_Files",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "FLT_CSV_Files",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('FLT_CSV_Files').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "CP_GitHub_To_ADLS_Landing",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "BinarySource",
+									"storeSettings": {
+										"type": "HttpReadSettings",
+										"requestMethod": "GET"
+									},
+									"formatSettings": {
+										"type": "BinaryReadSettings"
+									}
+								},
+								"sink": {
+									"type": "BinarySink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "DS_GitHub_Binary_Source",
+									"type": "DatasetReference",
+									"parameters": {
+										"pRelativeURL": {
+											"value": "@concat(\n    'dileep5253/healthIntegration/refs/heads/main/',\n    item().path\n)",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "DS_ADLS_Landing_Binary",
+									"type": "DatasetReference",
+									"parameters": {
+										"pFileName": {
+											"value": "@item().name",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-12-07T02:33:39Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
