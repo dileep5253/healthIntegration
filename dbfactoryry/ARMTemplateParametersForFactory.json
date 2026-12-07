@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "dbfactoryry"
+		},
+		"LS_ADLS_Gen2_properties_typeProperties_url": {
+			"value": "https://storageacctfrusecase.dfs.core.windows.net/"
+		},
+		"LS_ADLS_Healthcare_properties_typeProperties_url": {
+			"value": "https://storageacctfrusecase.dfs.core.windows.net/"
+		},
+		"LS_GitHub_API_properties_typeProperties_url": {
+			"value": "https://api.github.com/"
+		},
+		"LS_GitHub_HTTP_properties_typeProperties_url": {
+			"value": "https://api.github.com/"
+		},
+		"LS_GitHub_Healthcare_Source_properties_typeProperties_url": {
+			"value": "https://raw.githubusercontent.com/dileep5253/healthIntegration/main/source-data/"
+		},
+		"LS_GitHub_Raw_HTTP_properties_typeProperties_url": {
+			"value": "https://raw.githubusercontent.com/"
+		}
+	}
+}
