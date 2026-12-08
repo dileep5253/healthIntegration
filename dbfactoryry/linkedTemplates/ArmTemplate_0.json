@@ -19,6 +19,18 @@
 			"type": "string",
 			"defaultValue": "https://storageacctfrusecase.dfs.core.windows.net/"
 		},
+		"LS_Azure_SQL_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "kasi1233.database.windows.net"
+		},
+		"LS_Azure_SQL_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "importdata"
+		},
+		"LS_Azure_SQL_properties_typeProperties_userName": {
+			"type": "string",
+			"defaultValue": "kasi1233"
+		},
 		"LS_GitHub_API_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://api.github.com/"
@@ -34,18 +46,6 @@
 		"LS_GitHub_Raw_HTTP_properties_typeProperties_url": {
 			"type": "string",
 			"defaultValue": "https://raw.githubusercontent.com/"
-		},
-		"LS_Azure_SQL_properties_typeProperties_server": {
-			"type": "string",
-			"defaultValue": "kasi1233.database.windows.net"
-		},
-		"LS_Azure_SQL_properties_typeProperties_database": {
-			"type": "string",
-			"defaultValue": "importdata"
-		},
-		"LS_Azure_SQL_properties_typeProperties_userName": {
-			"type": "string",
-			"defaultValue": "kasi1233"
 		}
 	},
 	"variables": {
@@ -74,6 +74,28 @@
 				"type": "AzureBlobFS",
 				"typeProperties": {
 					"url": "[parameters('LS_ADLS_Healthcare_properties_typeProperties_url')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/LS_Azure_SQL')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureSqlDatabase",
+				"typeProperties": {
+					"server": "[parameters('LS_Azure_SQL_properties_typeProperties_server')]",
+					"database": "[parameters('LS_Azure_SQL_properties_typeProperties_database')]",
+					"encrypt": "mandatory",
+					"trustServerCertificate": false,
+					"authenticationType": "SQL",
+					"userName": "[parameters('LS_Azure_SQL_properties_typeProperties_userName')]",
+					"password": {
+						"type": "SecureString",
+						"value": "[parameters('LS_Azure_SQL_password')]"
+					}
 				}
 			},
 			"dependsOn": []
@@ -139,28 +161,6 @@
 			"dependsOn": []
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/LS_Azure_SQL')]",
-			"type": "Microsoft.DataFactory/factories/linkedServices",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"annotations": [],
-				"type": "AzureSqlDatabase",
-				"typeProperties": {
-					"server": "[parameters('LS_Azure_SQL_properties_typeProperties_server')]",
-					"database": "[parameters('LS_Azure_SQL_properties_typeProperties_database')]",
-					"encrypt": "mandatory",
-					"trustServerCertificate": false,
-					"authenticationType": "SQL",
-					"userName": "[parameters('LS_Azure_SQL_properties_typeProperties_userName')]",
-					"password": {
-						"type": "SecureString",
-						"value": "[parameters('LS_Azure_SQL_password')]"
-					}
-				}
-			},
-			"dependsOn": []
-		},
-		{
 			"name": "[concat(parameters('factoryName'), '/DS_ADLS_Landing_Binary')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -189,6 +189,54 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/LS_ADLS_Gen2')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DS_AzureSQL_Metadata')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "LS_Azure_SQL",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [
+					{
+						"name": "FileName",
+						"type": "varchar"
+					},
+					{
+						"name": "GitHubSHA",
+						"type": "varchar"
+					},
+					{
+						"name": "LastModified",
+						"type": "datetime2",
+						"scale": 7
+					},
+					{
+						"name": "IngestionStatus",
+						"type": "varchar"
+					},
+					{
+						"name": "LastIngestedDate",
+						"type": "datetime2",
+						"scale": 7
+					},
+					{
+						"name": "ErrorMessage",
+						"type": "varchar"
+					}
+				],
+				"typeProperties": {
+					"schema": "control",
+					"table": "FileIngestionMetadata"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/LS_Azure_SQL')]"
 			]
 		},
 		{
@@ -312,54 +360,6 @@
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/LS_GitHub_Healthcare_Source')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/DS_AzureSQL_Metadata')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "LS_Azure_SQL",
-					"type": "LinkedServiceReference"
-				},
-				"annotations": [],
-				"type": "AzureSqlTable",
-				"schema": [
-					{
-						"name": "FileName",
-						"type": "varchar"
-					},
-					{
-						"name": "GitHubSHA",
-						"type": "varchar"
-					},
-					{
-						"name": "LastModified",
-						"type": "datetime2",
-						"scale": 7
-					},
-					{
-						"name": "IngestionStatus",
-						"type": "varchar"
-					},
-					{
-						"name": "LastIngestedDate",
-						"type": "datetime2",
-						"scale": 7
-					},
-					{
-						"name": "ErrorMessage",
-						"type": "varchar"
-					}
-				],
-				"typeProperties": {
-					"schema": "control",
-					"table": "FileIngestionMetadata"
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/LS_Azure_SQL')]"
 			]
 		},
 		{
@@ -511,6 +511,248 @@
 				"[concat(variables('factoryId'), '/datasets/DS_GitHub_SourceFiles')]",
 				"[concat(variables('factoryId'), '/datasets/DS_GitHub_Binary_Source')]",
 				"[concat(variables('factoryId'), '/datasets/DS_ADLS_Landing_Binary')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/PL_GitHub_Metadata_Ingestion')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "LKP_Get_Ingestion_Metadata",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "AzureSqlSource",
+								"sqlReaderQuery": {
+									"value": "SELECT\n    FileName,\n    GitHubSHA,\n    LastModified,\n    IngestionStatus,\n    LastIngestedDate\nFROM control.FileIngestionMetadata;",
+									"type": "Expression"
+								},
+								"queryTimeout": "02:00:00",
+								"partitionOption": "None"
+							},
+							"dataset": {
+								"referenceName": "DS_AzureSQL_Metadata",
+								"type": "DatasetReference",
+								"parameters": {}
+							},
+							"firstRowOnly": false
+						}
+					},
+					{
+						"name": "LKP_Get_GitHub_Files",
+						"type": "Lookup",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "JsonSource",
+								"storeSettings": {
+									"type": "HttpReadSettings",
+									"requestMethod": "GET"
+								},
+								"formatSettings": {
+									"type": "JsonReadSettings"
+								}
+							},
+							"dataset": {
+								"referenceName": "DS_GitHub_SourceFiles",
+								"type": "DatasetReference",
+								"parameters": {}
+							},
+							"firstRowOnly": false
+						}
+					},
+					{
+						"name": "FLT_NewOrModified_Files",
+						"type": "Filter",
+						"dependsOn": [
+							{
+								"activity": "LKP_Get_GitHub_Files",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							},
+							{
+								"activity": "LKP_Get_Ingestion_Metadata",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@activity('LKP_Get_GitHub_Files').output.value",
+								"type": "Expression"
+							},
+							"condition": {
+								"value": "@not(contains(string(activity('LKP_Get_Ingestion_Metadata').output.value), item().sha))",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "FE_Process_GitHub_Files",
+						"type": "ForEach",
+						"dependsOn": [
+							{
+								"activity": "FLT_NewOrModified_Files",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@activity('FLT_NewOrModified_Files').output.Value",
+								"type": "Expression"
+							},
+							"isSequential": true,
+							"activities": [
+								{
+									"name": "CP_GitHub_To_ADLS_Landing",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "BinarySource",
+											"storeSettings": {
+												"type": "HttpReadSettings",
+												"requestMethod": "GET"
+											},
+											"formatSettings": {
+												"type": "BinaryReadSettings"
+											}
+										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "DS_GitHub_Binary_Source",
+											"type": "DatasetReference",
+											"parameters": {
+												"pRelativeURL": {
+													"value": "@replace(item().download_url,'https://raw.githubusercontent.com/','')",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "DS_ADLS_Landing_Binary",
+											"type": "DatasetReference",
+											"parameters": {
+												"pFileName": {
+													"value": "@item().name",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "SP_Update_Ingestion_Metadata",
+									"type": "SqlServerStoredProcedure",
+									"dependsOn": [
+										{
+											"activity": "CP_GitHub_To_ADLS_Landing",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"storedProcedureName": "[[control].[usp_UpdateFileIngestionMetadata]",
+										"storedProcedureParameters": {
+											"ErrorMessage": {
+												"value": null,
+												"type": "String"
+											},
+											"FileName": {
+												"value": {
+													"value": "@item().name",
+													"type": "Expression"
+												},
+												"type": "String"
+											},
+											"GitHubSHA": {
+												"value": {
+													"value": "@item().sha",
+													"type": "Expression"
+												},
+												"type": "String"
+											},
+											"IngestionStatus": {
+												"value": {
+													"value": "Success",
+													"type": "Expression"
+												},
+												"type": "String"
+											}
+										}
+									},
+									"linkedServiceName": {
+										"referenceName": "LS_Azure_SQL",
+										"type": "LinkedServiceReference"
+									}
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/DS_AzureSQL_Metadata')]",
+				"[concat(variables('factoryId'), '/datasets/DS_GitHub_SourceFiles')]",
+				"[concat(variables('factoryId'), '/datasets/DS_GitHub_Binary_Source')]",
+				"[concat(variables('factoryId'), '/datasets/DS_ADLS_Landing_Binary')]",
+				"[concat(variables('factoryId'), '/linkedServices/LS_Azure_SQL')]"
 			]
 		}
 	]
