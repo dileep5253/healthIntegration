@@ -1,0 +1,118 @@
+{
+	"name": "PL_Master_Healthcare_Pipeline",
+	"properties": {
+		"activities": [
+			{
+				"name": "PL_GitHub_Metadata_Ingestion",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "PL_GitHub_Metadata_Ingestion",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "NB_Healthcare_Bronze_AutoLoader_V2",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "PL_GitHub_Metadata_Ingestion",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Users/kasiharitha3@gmail.com/healthIntegration/source-data/NB_Healthcare_Bronze_AutoLoader_V2",
+					"baseParameters": {
+						"source_path": {
+							"value": "abfss://landing@storageacctfrusecase.dfs.core.windows.net/source_csv/\n",
+							"type": "Expression"
+						},
+						"target_catalog": {
+							"value": "dbworkspace_7405611695798955",
+							"type": "Expression"
+						},
+						"target_schema": {
+							"value": "bronze_adls",
+							"type": "Expression"
+						},
+						"checkpoint_base": {
+							"value": "abfss://landing@storageacctfrusecase.dfs.core.windows.net/databricks_system/bronze_adls/",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Azure_Databricks_Healthcare",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "Run_Silver_Transformations",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "NB_Healthcare_Bronze_AutoLoader_V2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Users/kasiharitha3@gmail.com/healthIntegration/source-data/NB_Healthcare_Silver_Transformations",
+					"baseParameters": {
+						"source_catalog": {
+							"value": "dbworkspace_7405611695798955",
+							"type": "Expression"
+						},
+						"source_schema": {
+							"value": "bronze_adls",
+							"type": "Expression"
+						},
+						"target_catalog": {
+							"value": "dbworkspace_7405611695798955",
+							"type": "Expression"
+						},
+						"target_schema": {
+							"value": "silver_adls",
+							"type": "Expression"
+						},
+						"silver_base_path": {
+							"value": "abfss://silver@storageacctfrusecase.dfs.core.windows.net/",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "LS_Azure_Databricks_Healthcare",
+					"type": "LinkedServiceReference"
+				}
+			}
+		],
+		"annotations": []
+	}
+}
